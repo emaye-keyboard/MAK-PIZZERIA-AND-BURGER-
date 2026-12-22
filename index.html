@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MAK Pizzeria</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--o:#F28C1B;--k:#111;--w:#fff;--g:#f4f4f4}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:var(--g);color:var(--k);padding-bottom:90px}
+header{background:var(--k);color:var(--w);padding:12px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--o)}
+header img{width:48px;height:48px;border-radius:50%}
+header h1{font-size:18px;margin:0;flex:1}
+select{padding:6px;border-radius:8px;border:1px solid var(--o)}
+.bar{display:flex;gap:8px;padding:10px;background:var(--w);flex-wrap:wrap}
+.tog button{padding:8px 14px;border:1px solid var(--o);background:var(--w);border-radius:20px}
+.tog button.on{background:var(--o);color:var(--w)}
+.card{background:var(--w);margin:10px;padding:12px;border-radius:12px;border-left:5px solid var(--o)}
+.row{display:flex;justify-content:space-between;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:4px 10px;border-radius:14px;background:var(--g);font-size:13px}
+.chip.off{text-decoration:line-through;opacity:.5}
+.add{background:var(--o);color:var(--w);border:0;padding:8px 16px;border-radius:8px}
+.review{font-size:12px;color:#b00}
+#cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--k);color:var(--w);padding:12px;display:flex;justify-content:space-between;align-items:center}
+#cartbar button{background:var(--o);color:var(--w);border:0;padding:10px 18px;border-radius:8px;font-weight:700}
+#pay{display:none;padding:12px;background:var(--w);margin:10px;border-radius:12px}
+#pay label{display:block;padding:8px 0}
+</style>
+</head>
+<body>
+<header>
+<img src="logo.png" alt="MAK">
+<h1>MAK Pizzeria</h1>
+<select id="lang"></select>
+</header>
+<div class="bar">
+<select id="branch"><option value="kality">Kality Gebriel</option><option value="gelan">Gelan Condominium</option></select>
+<div class="tog"><button id="bDel" class="on"></button><button id="bPick"></button></div>
+</div>
+<div id="menu"></div>
+<div id="pay"></div>
+<div id="cartbar"><span id="total"></span><button id="go"></button></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+const BOX=80;
+const L={
+ en:{n:'English',del:'Delivery',pick:'Pickup',cart:'Checkout',total:'Total',add:'Add',pay:'Choose payment',send:'Send receipt in chat',review:'Ingredients under review'},
+ am:{n:'አማርኛ',del:'ማድረስ',pick:'መውሰድ',cart:'ክፍያ',total:'ድምር',add:'ጨምር',pay:'የክፍያ መንገድ ይምረጡ',send:'ደረሰኝ በቻቱ ላይ ይላኩ',review:'ንጥረ ነገሮች እየተረጋገጡ ነው'},
+ ti:{n:'ትግርኛ',del:'ምብጻሕ',pick:'ምውሳድ',cart:'ክፍሊት',total:'ጠቕላላ',add:'ወስኽ',pay:'መገዲ ክፍሊት ምረጽ',send:'ደረሰኝ ስደድ',review:'ንጥረ ነገራት ይረጋገጹ ኣለዉ'},
+ om:{n:'Afaan Oromoo',del:'Geessuu',pick:'Fudhachuu',cart:'Kaffaltii',total:'Waliigala',add:'Dabali',pay:'Kaffaltii filadhu',send:'Ragaa kaffaltii ergi',review:'Wantoonni ni mirkaneeffamu'},
+ ar:{n:'العربية',del:'توصيل',pick:'استلام',cart:'الدفع',total:'المجموع',add:'أضف',pay:'اختر طريقة الدفع',send:'أرسل الإيصال',review:'المكونات قيد المراجعة'},
+ zh:{n:'中文',del:'配送',pick:'自取',cart:'结账',total:'总计',add:'添加',pay:'选择付款方式',send:'发送收据',review:'配料待核实'},
+ hi:{n:'हिन्दी',del:'डिलीवरी',pick:'पिकअप',cart:'भुगतान',total:'कुल',add:'जोड़ें',pay:'भुगतान चुनें',send:'रसीद भेजें',review:'सामग्री की जांच जारी'}
+};
+const ING={
+ dough:{en:'Pizza dough',am:'የፒዛ ሊጥ'},psauce:{en:'Pizza sauce',am:'የፒዛ ሶስ'},tsauce:{en:'Tomato sauce',am:'የቲማቲም ሶስ'},
+ moz:{en:'Mozzarella cheese',am:'ሞዛሬላ አይብ'},onion:{en:'Onion',am:'ሽንኩርት'},gp:{en:'Green pepper',am:'አረንጓዴ በርበሬ'},
+ tomato:{en:'Tomato',am:'ቲማቲም'},carrot:{en:'Carrot',am:'ካሮት'},zuc:{en:'Zucchini',am:'ዙኩኒ'},cab:{en:'Cabbage',am:'ጥቅል ጎመን'},
+ garlic:{en:'Garlic',am:'ነጭ ሽንኩርት'},ginger:{en:'Ginger',am:'ዝንጅብል'},oil:{en:'Oil',am:'ዘይት'},salt:{en:'Salt',am:'ጨው'},
+ bolive:{en:'Black olives',am:'ጥቁር ወይራ'},olive:{en:'Olives',am:'ወይራ'},tuna:{en:'Tuna',am:'ቱና'},chicken:{en:'Chicken',am:'ዶሮ'},
+ mince:{en:'Minced beef',am:'የተፈጨ ሥጋ'},bburger:{en:'Burger beef',am:'የበርገር ሥጋ'},ham:{en:'Ham',am:'ሃም'},egg:{en:'Egg',am:'እንቁላል'},
+ sbeef:{en:'Sliced beef',am:'ስላይስ ሥጋ'},broc:{en:'Broccoli',am:'ብሮኮሊ'}
+};
+const P=[
+{id:1,en:'Vegetable Pizza',am:'ቬጂቴብል ፒዛ',p:650,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','onion','gp','tomato']},
+{id:2,en:'Special Vegetable with Tuna',am:'ስፔሻል ቬጂቴብል ከቱና ጋር',p:800,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','tuna','onion','gp','tomato']},
+{id:3,en:'Special Vegetable Pizza',am:'ስፔሻል ቬጂቴብል ፒዛ',p:750,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','bolive','onion','gp','tomato']},
+{id:4,en:'Meat Lovers Pizza',am:'ሚት ላቨርስ ፒዛ',p:950,i:['dough','psauce','moz','ham','bburger','chicken','olive','onion','gp','tomato']},
+{id:5,en:'Beef Pizza',am:'ቢፍ ፒዛ',p:850,i:['dough','moz','tsauce','olive','mince','onion','gp','tomato']},
+{id:6,en:'Chicken Pizza',am:'ቺክን ፒዛ',p:900,i:['dough','tsauce','olive','moz','chicken','onion','gp','tomato']},
+{id:7,en:'Tuna Fasting Pizza',am:'ቱና የጾም ፒዛ',p:700,i:['dough','tuna','tsauce','gp','tomato','onion']},
+{id:8,en:'Margherita Pizza',am:'ማርጋሪታ ፒዛ',p:700,i:['dough','psauce','onion','moz','gp']},
+{id:9,en:'Special Pizza',am:'ስፔሻል ፒዛ',p:950,i:['dough','egg','moz','tsauce','chicken','sbeef','olive','mince']},
+{id:10,en:'Quattro Pizza',am:'ኳትሮ ፒዛ',p:1200,i:['dough','moz','tsauce','chicken','sbeef','tuna','gp','olive','mince']},
+{id:11,en:'Al Tuna Pizza',am:'አል ቱና ፒዛ',p:850,i:['dough','psauce','moz','olive','tuna','onion','gp','tomato']},
+{id:12,en:'Chicken with Tuna Pizza',am:'ቺክን ከቱና ጋር ፒዛ',p:900,i:['dough','psauce','moz','chicken','olive','tuna','onion','gp','tomato']},
+{id:13,en:'Calazonik Pizza',am:'ካላዞኒክ ፒዛ',p:850,i:['dough','psauce','egg','moz','onion','chicken','olive','sbeef'],review:true},
+{id:14,en:'Salami Pizza',am:'ሳላሚ ፒዛ',p:800,i:['dough','psauce','sbeef','moz','olive','onion','gp','tomato'],review:true},
+{id:15,en:'Broccoli Pizza',am:'ብሮኮሊ ፒዛ',p:850,i:['dough','broc','moz','psauce','oil','olive','salt','onion','tomato']}
+];
+let lang='am',pick=false,cart=[];
+const $=id=>document.getElementById(id);
+const t=k=>L[lang][k]||L.en[k];
+const iname=k=>{const x=ING[k];return x[lang]||(x.en+(lang==='en'?'':' ('+x.en+')'))};
+const pname=p=>p[lang]||p.en;
+function draw(){
+ $('lang').innerHTML=Object.keys(L).map(c=>`<option value="${c}"${c===lang?' selected':''}>${L[c].n}</option>`).join('');
+ $('bDel').textContent=t('del');$('bPick').textContent=t('pick');
+ $('bDel').className=pick?'':'on';$('bPick').className=pick?'on':'';
+ $('go').textContent=t('cart');
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('menu').innerHTML=P.map(p=>`<div class="card"><div class="row"><span>${pname(p)}</span><span>${p.p} ETB</span></div>
+ <div class="chips">${p.i.map(k=>`<span class="chip" data-p="${p.id}" data-k="${k}">${iname(k)}</span>`).join('')}</div>
+ ${p.review?`<div class="review">${t('review')}</div>`:''}
+ <button class="add" data-a="${p.id}">${t('add')}</button></div>`).join('');
+ total();
+}
+function total(){
+ const s=cart.reduce((a,c)=>a+c.p+(pick?BOX:0),0);
+ $('total').textContent=t('total')+': '+s+' ETB';
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.chip');if(c){c.classList.toggle('off')}
+ const a=e.target.closest('[data-a]');
+ if(a){const p=P.find(x=>x.id==a.dataset.a);
+ const card=a.closest('.card');
+ const off=[...card.querySelectorAll('.chip.off')].map(x=>x.dataset.k);
+ cart.push({id:p.id,p:p.p,without:off});total()}
+});
+$('lang').onchange=e=>{lang=e.target.value;draw()};
+$('bDel').onclick=()=>{pick=false;draw()};
+$('bPick').onclick=()=>{pick=true;draw()};
+$('go').onclick=()=>{
+ if(!cart.length)return;
+ const order={branch:$('branch').value,mode:pick?'pickup':'delivery',items:cart,total:cart.reduce((a,c)=>a+c.p+(pick?BOX:0),0)};
+ if(tg){tg.sendData(JSON.stringify(order))}
+};
+draw();
+</script>
+</body>
+</html>
