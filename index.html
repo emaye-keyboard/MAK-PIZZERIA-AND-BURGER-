@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MAK Pizzeria</title>
+<title>ማክ ፒዜሪያ እና በርገር MAK Pizzeria & Burger</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--o:#F28C1B;--k:#111;--w:#fff;--g:#f4f4f4}
@@ -32,7 +32,7 @@ select{padding:6px;border-radius:8px;border:1px solid var(--o)}
 <body>
 <header>
 <img src="IMG_20260214_180923_007.jpg" alt="MAK">
-<h1>MAK Pizzeria</h1>
+<h1>MAK Pizzeria And Burger</h1>
 <select id="lang"></select>
 </header>
 <div class="bar">
@@ -64,15 +64,15 @@ const ING={
  sbeef:{en:'Sliced beef',am:'ስላይስ ሥጋ'},broc:{en:'Broccoli',am:'ብሮኮሊ'}
 };
 const P=[
-{id:1,en:'Vegetable Pizza',am:'ቬጂቴብል ፒዛ',p:650,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','onion','gp','tomato']},
-{id:2,en:'Special Vegetable with Tuna',am:'ስፔሻል ቬጂቴብል ከቱና ጋር',p:800,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','tuna','onion','gp','tomato']},
-{id:3,en:'Special Vegetable Pizza',am:'ስፔሻል ቬጂቴብል ፒዛ',p:750,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','bolive','onion','gp','tomato']},
+{id:1,en:'Vegetable Pizza',am:'አተክልት ፒዛ',p:650,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','onion','gp','tomato']},
+{id:2,en:'Special Vegetable with Tuna',am:'ስፔሻል አተክልት ከቱና ጋር',p:800,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','tuna','onion','gp','tomato']},
+{id:3,en:'Special Vegetable Pizza',am:'ስፔሻል አተክልት ፒዛ',p:750,i:['dough','psauce','carrot','zuc','cab','garlic','ginger','oil','salt','bolive','onion','gp','tomato']},
 {id:4,en:'Meat Lovers Pizza',am:'ሚት ላቨርስ ፒዛ',p:950,i:['dough','psauce','moz','ham','bburger','chicken','olive','onion','gp','tomato']},
 {id:5,en:'Beef Pizza',am:'ቢፍ ፒዛ',p:850,i:['dough','moz','tsauce','olive','mince','onion','gp','tomato']},
 {id:6,en:'Chicken Pizza',am:'ቺክን ፒዛ',p:900,i:['dough','tsauce','olive','moz','chicken','onion','gp','tomato']},
 {id:7,en:'Tuna Fasting Pizza',am:'ቱና የጾም ፒዛ',p:700,i:['dough','tuna','tsauce','gp','tomato','onion']},
 {id:8,en:'Margherita Pizza',am:'ማርጋሪታ ፒዛ',p:700,i:['dough','psauce','onion','moz','gp']},
-{id:9,en:'Special Pizza',am:'ስፔሻል ፒዛ',p:950,i:['dough','egg','moz','tsauce','chicken','sbeef','olive','mince']},
+{id:9,en:'Mak Special Pizza',am:'ማክ ስፔሻል ፒዛ',p:950,i:['dough','egg','moz','tsauce','chicken','sbeef','olive','mince']},
 {id:10,en:'Quattro Pizza',am:'ኳትሮ ፒዛ',p:1200,i:['dough','moz','tsauce','chicken','sbeef','tuna','gp','olive','mince']},
 {id:11,en:'Al Tuna Pizza',am:'አል ቱና ፒዛ',p:850,i:['dough','psauce','moz','olive','tuna','onion','gp','tomato']},
 {id:12,en:'Chicken with Tuna Pizza',am:'ቺክን ከቱና ጋር ፒዛ',p:900,i:['dough','psauce','moz','chicken','olive','tuna','onion','gp','tomato']},
